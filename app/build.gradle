@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+// Senha e chave ficam em keystore.properties, que NÃO vai para o GitHub
+def chave = new Properties()
+def arquivo = rootProject.file('keystore.properties')
+if (arquivo.exists()) arquivo.withInputStream { chave.load(it) }
+
+android {
+    namespace 'com.meuplanner.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.meuplanner.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1      // aumente a cada atualização publicada
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (arquivo.exists()) {
+                storeFile rootProject.file(chave['storeFile'])
+                storePassword chave['storePassword']
+                keyAlias chave['keyAlias']
+                keyPassword chave['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (arquivo.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
